@@ -313,7 +313,7 @@ local plugins = {
     config = function()
       require'hop'.setup { keys = 'asdjklwop' }
     end,
-    cmd = {"HopLine", "HopChar2"}
+    cmd = { "HopLine", "HopChar2", "HopChar1", "HopWord", "HopChar1CurrentLine" }
   },
 
   {
@@ -367,7 +367,23 @@ local plugins = {
 
   {
     'mg979/vim-visual-multi',
-    keys = { "<A-J>", "<A-n>", "<A-m>" },
+    keys = { "<A-J>", "<A-K>", "<A-n>", "<A-m>", "<A-M>" },
+    init = function()
+      -- Visual-Multi needs [, ], comma and Ctrl-X while its local maps are active.
+      vim.api.nvim_create_autocmd("User", {
+        group = vim.api.nvim_create_augroup("SpaceMultiCursor", { clear = true }),
+        pattern = { "visual_multi_start", "visual_multi_exit" },
+        callback = function(ev)
+          local wk = package.loaded["which-key.buf"]
+          if not wk then return end
+          if ev.match == "visual_multi_start" then
+            wk.clear { buf = ev.buf }
+          else
+            vim.schedule(function() wk.get { buf = ev.buf } end)
+          end
+        end,
+      })
+    end,
   },
 
   {
@@ -435,7 +451,7 @@ local plugins = {
   {
     "niuiic/git-log.nvim",
     keys = {
-      {"<leader>gl", function() require("git-log").check_log() end, desc = "Show Git Log", mode = {"n"}},
+      {"<leader>gL", function() require("git-log").check_log() end, desc = "Show Git Log", mode = {"n"}},
       {"gl", function() require("git-log").check_log() end, desc = "Show Git Log", mode = {"x"}},
     },
     dependencies = {
@@ -550,7 +566,7 @@ local plugins = {
 
       -- iron also has a list of commands, see :h iron-commands for all available commands
       vim.keymap.set('n', ',rs', '<cmd>IronRepl<cr>')
-      vim.keymap.set('n', ',rr', '<cmd>IronRestart<cr>')
+      vim.keymap.set('n', ',rR', '<cmd>IronRestart<cr>')
       vim.keymap.set('n', ',rf', '<cmd>IronFocus<cr>')
       vim.keymap.set('n', ",'", '<cmd>IronFocus<cr>')
       vim.keymap.set('n', ',rh', '<cmd>IronHide<cr>')
@@ -570,7 +586,7 @@ local plugins = {
       {",sq", mode = "n", desc = "Exit"},
       {",cl", mode = "n", desc = "Clear"},
       {",rs", mode = "n", desc = "Open REPL"},
-      {",rr", mode = "n", desc = "Restart REPL"},
+      {",rR", mode = "n", desc = "Restart REPL"},
       {",rf", mode = "n", desc = "Focus REPL"},
       {",'", mode = "n", desc = "Focus REPL"},
       {",rh", mode = "n", desc = "Hide REPL"},
